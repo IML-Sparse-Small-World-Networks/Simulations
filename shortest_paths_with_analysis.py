@@ -87,42 +87,46 @@ def longest_common_subsequence(paths):
 
 
 def main():
-    n = 1000000
-    lambda_ = 1.5
-    ell = math.sqrt(n)
-    trials = 30
-    m = 30
+    n = 2000000
+    lambdas = [0.5, 1.0, 1.5]
+    ells = [n/5, math.sqrt(n)]
+    
+    for lambda_ in lambdas:
+        for ell in ells:
+            trials = 100
+            m = 100
 
-    if n < 3 or m < 0 or trials < 1 or ell <= 1 or lambda_ < 0:
-        raise ValueError("Require n >= 3, m >= 0, trials >= 1, ell > 1, lambda >= 0.")
-    p = lambda_ / (2 * ell - 2)
-    if p > 1:
-        raise ValueError("Shortcut probability p must not exceed 1.")
+            if n < 3 or m < 0 or trials < 1 or ell <= 1 or lambda_ < 0:
+                raise ValueError("Require n >= 3, m >= 0, trials >= 1, ell > 1, lambda >= 0.")
+            p = lambda_ / (2 * ell - 2)
+            if p > 1:
+                raise ValueError("Shortcut probability p must not exceed 1.")
 
-    target = n // 2
-    sources = sorted({v % n for v in range(-m, m + 1)})
-    rng = np.random.default_rng()
+            target = n // 2
+            sources = sorted({v % n for v in range(-m, m + 1)})
+            rng = np.random.default_rng()
 
-    with open("path_summary.csv", "w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
-        writer.writerow(["trial", "num_paths", "average_distance_hops",
-                         "common_subsequence", "common_subsequence_vertices"])
+            csv_name = "path_summary-" + str(lambda_) + "-" + str(ell) + ".csv"
+            with open(csv_name, "w", newline="", encoding="utf-8") as file:
+                writer = csv.writer(file)
+                writer.writerow(["trial", "num_paths", "average_distance_hops",
+                                "common_subsequence", "common_subsequence_vertices"])
 
-        for trial in range(1, trials + 1):
-            print(f"Trial {trial}/{trials}: Generating graph...", flush=True)
-            graph = make_graph(n, ell, p, rng)
-            print(f"Trial {trial}/{trials}: Finding shortest paths...", flush=True)
-            paths = shortest_paths(graph, target, sources)
+                for trial in range(1, trials + 1):
+                    print(f"Trial {trial}/{trials}: Generating graph...", flush=True)
+                    graph = make_graph(n, ell, p, rng)
+                    print(f"Trial {trial}/{trials}: Finding shortest paths...", flush=True)
+                    paths = shortest_paths(graph, target, sources)
 
-            path_list = list(paths.values())
-            common = longest_common_subsequence(path_list)
-            writer.writerow([trial, len(path_list), average_distance(path_list),
-                             json.dumps(common), len(common)])
-            file.flush()
-            del graph, paths
-            print(f"Trial {trial}/{trials}: Complete!", flush=True)
+                    path_list = list(paths.values())
+                    common = longest_common_subsequence(path_list)
+                    writer.writerow([trial, len(path_list), average_distance(path_list),
+                                    json.dumps(common), len(common)])
+                    file.flush()
+                    del graph, paths
+                    print(f"Trial {trial}/{trials}: Complete!", flush=True)
 
-    print("Saved path_summary.csv")
+            print(f"Saved, {csv_name}")
 
 
 if __name__ == "__main__":

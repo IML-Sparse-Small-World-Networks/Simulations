@@ -46,7 +46,7 @@ def analyze_csv(input_file="shortest_paths.csv", output_file="path_summary.csv")
 '''
 import csv
 
-def analyze_csv(input_file="6path_summary.csv",
+def analyze_csv(input_file="10path_summary.csv",
                      output_file="6ratio_path_summary.csv"):
 
     with open(input_file, "r", newline="") as infile, \
